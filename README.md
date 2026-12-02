@@ -35,6 +35,7 @@ Les tests ont été réalisés avec Podman, ce qui est désormais la référence
 - Afficher le détail d’un logiciel.
 - Authentification basique (inscription, connexion, déconnexion).
 - Outils de modération (publier/dépublier, bannir/débannir) pour les rôles adéquats.
+- Administration des comptes (rôles, bannissement, suspension et suppression) réservée aux administrateurs.
 
 Remarque : L’application est encore partiellement incomplète et certaines fonctionnalités peuvent être non finalisées.
 
@@ -148,6 +149,8 @@ Routes (extraits majeurs depuis app/config/routes.php) :
 - GET /supports/about, /supports/policies
 - GET|POST /accounts/signup (guest), /accounts/login (guest)
 - GET|POST /accounts/logout (registered|moderator|admin)
+- GET /admins/index (admin) : consulter et gérer les comptes
+- POST /admins/updateAccount (admin) : modifier le rôle ou le statut d’un compte
 
 Vues et layouts :
 - app/src/Views/... regroupe les pages, layouts de navigation, notifications et statuts des posts.

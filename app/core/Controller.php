@@ -164,7 +164,7 @@ class Controller
         ];
 
         foreach ($menuConfigurations as $configuration) {
-            $menu = new Menu($configuration["menuName"])
+            $menu = (new Menu($configuration["menuName"]))
                 ->addSubMenu("homepage")
                 ->addSubMenuItem(
                     $this->constructHref("posts", "indexSoftwares"),
