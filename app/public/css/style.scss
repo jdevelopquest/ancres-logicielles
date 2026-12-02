@@ -433,6 +433,47 @@ main {
     }
 }
 
+.admin-accounts {
+    padding: var(--size-md);
+
+    &__scroll {
+        overflow-x: auto;
+    }
+
+    &__table {
+        width: 100%;
+        border-collapse: collapse;
+
+        th,
+        td {
+            padding: var(--size-xs);
+            border-bottom: 1px solid var(--color-background-overlay);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            white-space: nowrap;
+        }
+    }
+
+    &__actions {
+        display: flex;
+        flex-flow: row wrap;
+        gap: var(--size-xs);
+        min-width: 240px;
+    }
+
+    &__action {
+        display: inline;
+
+        button {
+            @extend %clickable;
+            padding: var(--size-xs);
+        }
+    }
+}
+
 .icon {
     @include set-icon-img("image-missing");
 

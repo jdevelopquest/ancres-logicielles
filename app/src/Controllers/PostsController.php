@@ -104,7 +104,7 @@ class PostsController extends Controller
         if ($this->userIsModerator() || $this->userIsAdmin()) {
             $contentParams = array_merge(
                 $contentParams,
-                new Menu("menuModTools")
+                (new Menu("menuModTools"))
                     ->addSubMenu("addSoftware")
                     ->addSubMenuItem(
                         $this->constructHref("posts", "addSoftware"),

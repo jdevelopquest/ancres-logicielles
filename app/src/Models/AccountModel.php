@@ -43,9 +43,29 @@ final class AccountModel extends Model
                 accountIsAdmin,
                 accountIsModerator,
                 accountIsSuspended
-            FROM Accounts";
+            FROM Accounts
+            ORDER BY idAccount";
 
         return $this->db->fetchAll($request);
+    }
+
+    /**
+     * Counts administrator accounts that can currently sign in.
+     *
+     * @return int
+     * @throws Exception
+     */
+    public function countActiveAdminAccounts(): int
+    {
+        $request = "SELECT COUNT(*) AS adminCount
+            FROM Accounts
+            WHERE accountIsAdmin = 1
+                AND accountIsBanned = 0
+                AND accountIsSuspended = 0";
+
+        $result = $this->db->fetch($request);
+
+        return (int) ($result["adminCount"] ?? 0);
     }
 
     /**
@@ -66,7 +86,9 @@ final class AccountModel extends Model
 
         $params = [":idAccount" => $idAccount];
 
-        return $this->db->fetch($request, $params) ?? [];
+        $status = $this->db->fetch($request, $params);
+
+        return is_array($status) ? $status : [];
     }
 
     /**
@@ -299,6 +321,21 @@ final class AccountModel extends Model
         $request =
             "UPDATE Accounts SET accountIsBanned = 0 WHERE idAccount = :idAccount";
         $params = ["idAccount" => $idAccount];
+        return $this->db->execute($request, $params);
+    }
+
+    /**
+     * Bans the specified account.
+     *
+     * @param int $idAccount
+     * @return bool
+     * @throws Exception
+     */
+    public function banAccount(int $idAccount): bool
+    {
+        $request =
+            "UPDATE Accounts SET accountIsBanned = 1 WHERE idAccount = :idAccount";
+        $params = [":idAccount" => $idAccount];
         return $this->db->execute($request, $params);
     }
 

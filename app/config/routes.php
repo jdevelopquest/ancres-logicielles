@@ -197,3 +197,29 @@ Router::add(
         action: "logout",
     ),
 );
+
+// admins index
+Router::add(
+    new Route(
+        isAjax: false,
+        pathPattern: "#^/admins/index$#",
+        queryPattern: "#^$#",
+        methodPattern: "#^(GET)$#",
+        rolePattern: "#^(admin)$#",
+        controller: "App\Src\Controllers\AdminsController",
+        action: "index",
+    ),
+);
+
+// admins updateAccount
+Router::add(
+    new Route(
+        isAjax: false,
+        pathPattern: "#^/admins/updateAccount$#",
+        queryPattern: "#^$#",
+        methodPattern: "#^(POST)$#",
+        rolePattern: "#^(admin)$#",
+        controller: "App\Src\Controllers\AdminsController",
+        action: "updateAccount",
+    ),
+);
