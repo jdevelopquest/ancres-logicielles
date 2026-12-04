@@ -8,6 +8,7 @@ use App\Core\Response;
 use App\CoreUtils\Logger\Logger;
 use App\CoreUtils\UserInterface\Menu;
 use App\CoreUtils\Session\SessionManager;
+use App\Src\Models\GradeModel;
 use App\Src\Models\PostModel;
 use Exception;
 
@@ -82,6 +83,27 @@ class PostsController extends Controller
             }
         }
 
+        $voteSummaries = [];
+        if ($softwares !== []) {
+            try {
+                $gradeModel = new GradeModel();
+                $voteSummaries = $gradeModel->getVoteSummaries(
+                    array_column($softwares, "idPost"),
+                    $this->getUserId(),
+                );
+            } catch (Exception $e) {
+                $log = new Logger();
+                $log->debug("Fail to get software vote summaries.", [
+                    "Exception message" => $e->getMessage(),
+                ]);
+                $errorsController = new ErrorsController(
+                    $this->request,
+                    $this->response,
+                );
+                return $errorsController->error503();
+            }
+        }
+
         $contentParams = [];
 
         if ($softwares) {
@@ -94,8 +116,20 @@ class PostsController extends Controller
                     "showSoftware",
                     $software["idPost"],
                 );
+                $article["idPost"] = (int) $software["idPost"];
                 $article["softwareName"] = $software["softwareName"];
                 $article["status"] = $this->getPostStatusParams($software);
+                $article["votes"] =
+                    $voteSummaries[(int) $software["idPost"]] ?? [
+                        "upVotes" => 0,
+                        "downVotes" => 0,
+                        "userVote" => 0,
+                    ];
+                $article["isVoteable"] =
+                    (bool) $software["postIsPublished"] &&
+                    !(bool) $software["postIsBanned"];
+                $article["canVote"] =
+                    $this->userIsLoggedIn() && $article["isVoteable"];
 
                 $contentParams["softwares"][] = $article;
             }
@@ -247,6 +281,42 @@ class PostsController extends Controller
             }
         }
 
+        $idPosts = [(int) $software["idPost"]];
+        foreach ($anchors as $anchor) {
+            $idPosts[] = (int) $anchor["idPost"];
+        }
+
+        try {
+            $gradeModel = new GradeModel();
+            $voteSummaries = $gradeModel->getVoteSummaries(
+                $idPosts,
+                $this->getUserId(),
+            );
+        } catch (Exception $e) {
+            $log = new Logger();
+            $log->debug("Fail to get post vote summaries.", [
+                "Exception message" => $e->getMessage(),
+            ]);
+            $errorsController = new ErrorsController(
+                $this->request,
+                $this->response,
+            );
+            return $errorsController->error503();
+        }
+
+        $contentParams["software"]["votes"] =
+            $voteSummaries[(int) $software["idPost"]] ?? [
+                "upVotes" => 0,
+                "downVotes" => 0,
+                "userVote" => 0,
+            ];
+        $contentParams["software"]["isVoteable"] =
+            (bool) $software["postIsPublished"] &&
+            !(bool) $software["postIsBanned"];
+        $contentParams["software"]["canVote"] =
+            $this->userIsLoggedIn() &&
+            $contentParams["software"]["isVoteable"];
+
         if (!empty($anchors)) {
             $contentParams["anchors"] = [];
 
@@ -261,6 +331,17 @@ class PostsController extends Controller
                 $article["anchorUrl"] = $anchor["anchorUrl"];
                 $article["anchorContent"] = $anchor["anchorContent"];
                 $article["status"] = $this->getPostStatusParams($anchor);
+                $article["votes"] =
+                    $voteSummaries[(int) $anchor["idPost"]] ?? [
+                        "upVotes" => 0,
+                        "downVotes" => 0,
+                        "userVote" => 0,
+                    ];
+                $article["isVoteable"] =
+                    (bool) $anchor["postIsPublished"] &&
+                    !(bool) $anchor["postIsBanned"];
+                $article["canVote"] =
+                    $this->userIsLoggedIn() && $article["isVoteable"];
 
                 if ($this->userIsModerator() || $this->userIsAdmin()) {
                     $article["anchorModTools"] = $this->getPostModToolsParams(
@@ -437,6 +518,76 @@ class PostsController extends Controller
     public function unban(): Response
     {
         return $this->postModAction("unbanPost");
+    }
+
+    /**
+     * Records the current user's vote on a published post.
+     */
+    public function vote(): Response
+    {
+        $data = json_decode($this->request->body, true);
+        $idPost = is_array($data)
+            ? filter_var($data["idPost"] ?? null, FILTER_VALIDATE_INT)
+            : false;
+        $vote = is_array($data) ? ($data["vote"] ?? null) : null;
+
+        if (
+            $idPost === false ||
+            $idPost < 1 ||
+            !in_array($vote, ["up", "down"], true)
+        ) {
+            return $this->getJsonResponse(
+                ["error" => "Le post ou le vote est invalide."],
+                400,
+            );
+        }
+
+        try {
+            $postModel = new PostModel();
+            $gradeModel = new GradeModel();
+            $postStatus = $postModel->getPostStatus($idPost);
+
+            if (
+                empty($postStatus) ||
+                !(bool) $postStatus["postIsPublished"] ||
+                (bool) $postStatus["postIsBanned"]
+            ) {
+                return $this->getJsonResponse(
+                    ["error" => "Ce post n'est pas disponible pour les votes."],
+                    404,
+                );
+            }
+
+            if (!$gradeModel->castVote($idPost, $this->getUserId(), $vote)) {
+                return $this->getJsonResponse(
+                    ["error" => "Le vote n'a pas pu être enregistré."],
+                    503,
+                );
+            }
+
+            $voteSummary =
+                $gradeModel->getVoteSummaries(
+                    [$idPost],
+                    $this->getUserId(),
+                )[$idPost] ?? [
+                    "upVotes" => 0,
+                    "downVotes" => 0,
+                    "userVote" => 0,
+                ];
+        } catch (Exception $e) {
+            $log = new Logger();
+            $log->debug("Fail to cast a post vote.", [
+                "id post" => $idPost,
+                "Exception message" => $e->getMessage(),
+            ]);
+            $errorsController = new ErrorsController(
+                $this->request,
+                $this->response,
+            );
+            return $errorsController->error503Json();
+        }
+
+        return $this->getJsonResponse($voteSummary);
     }
 
     /**

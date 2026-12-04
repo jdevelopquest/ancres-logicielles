@@ -51,6 +51,16 @@ $softwares = $softwares ?? null;
                             <?php endforeach; ?>
                         </a>
 
+                        <?= $this->renderComponent(
+                            "layouts/post-votes",
+                            [
+                                "idPost" => $software["idPost"],
+                                "votes" => $software["votes"],
+                                "canVote" => $software["canVote"],
+                                "isVoteable" => $software["isVoteable"],
+                            ],
+                        ) ?>
+
                     </div>
                 <?php endforeach; ?>
             </div>

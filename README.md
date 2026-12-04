@@ -34,6 +34,7 @@ Les tests ont été réalisés avec Podman, ce qui est désormais la référence
 - Parcourir la liste des logiciels proposés (accueil).
 - Afficher le détail d’un logiciel.
 - Authentification basique (inscription, connexion, déconnexion).
+- Voter pour ou contre les fiches logicielles publiées et leurs ancres (comptes connectés).
 - Outils de modération (publier/dépublier, bannir/débannir) pour les rôles adéquats.
 - Administration des comptes (rôles, bannissement, suspension et suppression) réservée aux administrateurs.
 
@@ -146,6 +147,7 @@ Routes (extraits majeurs depuis app/config/routes.php) :
 - GET /posts/showSoftware?id=ID → PostsController::showSoftware
 - GET|POST /posts/addSoftware (rôles: moderator|admin)
 - POST (Ajax) /posts/{publish|unpublish|ban|unban|updatePostboxModTool|updateSoftwareStatus} (rôles: moderator|admin)
+- POST (Ajax) /posts/vote (rôles: registered|moderator|admin) : voter pour/contre ou retirer son vote en recliquant
 - GET /supports/about, /supports/policies
 - GET|POST /accounts/signup (guest), /accounts/login (guest)
 - GET|POST /accounts/logout (registered|moderator|admin)
@@ -176,7 +178,7 @@ Certificats/HTTPS local :
 
 Pistes futures :
 - Pagination/filtrage avancés pour la liste des logiciels.
-- Système de votes/commentaires.
+- Système de commentaires.
 - Rôles et permissions plus granulaires.
 - API REST/JSON pour intégrations tierces.
 

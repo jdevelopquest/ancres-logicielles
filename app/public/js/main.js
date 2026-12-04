@@ -259,6 +259,99 @@ function updateSoftwareStatus(idPost, data) {
 }
 
 /**
+ * Submits a vote and updates the displayed totals and selected state.
+ *
+ * @param {HTMLElement} voteBox The vote widget for the post.
+ * @param {HTMLButtonElement} button The selected vote button.
+ * @return {Promise<void>}
+ */
+async function sendPostVote(voteBox, button) {
+  const status = voteBox.querySelector("[data-vote-status]");
+  const buttons = voteBox.querySelectorAll("[data-vote-action]");
+  buttons.forEach((voteButton) => {
+    voteButton.disabled = true;
+  });
+  if (status) {
+    status.textContent = "";
+  }
+
+  try {
+    const response = await fetch(constructUrl("posts", "vote"), {
+      method: "POST",
+      headers: {
+        "X-Ajax-Request": "true",
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        idPost: voteBox.dataset.idPost,
+        vote: button.dataset.voteAction,
+      }),
+    });
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      throw new Error(
+        data?.error ?? "Le vote n'a pas pu être enregistré. Réessayez.",
+      );
+    }
+
+    if (
+      !data ||
+      !Number.isInteger(data.upVotes) ||
+      !Number.isInteger(data.downVotes) ||
+      !Number.isInteger(data.userVote)
+    ) {
+      throw new Error("La réponse du serveur est invalide.");
+    }
+
+    voteBox.querySelectorAll("[data-vote-count]").forEach((count) => {
+      count.textContent = String(
+        data[count.dataset.voteCount === "up" ? "upVotes" : "downVotes"],
+      );
+    });
+    voteBox.querySelectorAll("[data-vote-action]").forEach((voteButton) => {
+      const selected =
+        (voteButton.dataset.voteAction === "up" && data.userVote === 1) ||
+        (voteButton.dataset.voteAction === "down" && data.userVote === -1);
+      voteButton.classList.toggle("post-votes__button-active", selected);
+      voteButton.setAttribute("aria-pressed", String(selected));
+    });
+
+    if (status) {
+      status.textContent =
+        data.userVote === 0
+          ? "Votre vote a été retiré."
+          : "Votre vote a été enregistré.";
+    }
+  } catch (error) {
+    if (status) {
+      status.textContent =
+        error instanceof Error
+          ? error.message
+          : "Le vote n'a pas pu être enregistré.";
+    }
+  } finally {
+    buttons.forEach((voteButton) => {
+      voteButton.disabled = false;
+    });
+  }
+}
+
+/**
+ * Initializes vote buttons on the page.
+ *
+ * @return {void}
+ */
+function initPostVotes() {
+  document.querySelectorAll("[data-post-votes]").forEach((voteBox) => {
+    voteBox.querySelectorAll("[data-vote-action]").forEach((button) => {
+      button.addEventListener("click", () => sendPostVote(voteBox, button));
+    });
+  });
+}
+
+/**
  * Initializes theme switch buttons by attaching click event listeners
  * to elements with the class 'button-switch-theme'. On button click,
  * this method toggles the theme between 'theme-light' and 'theme-dark'
@@ -322,6 +415,7 @@ document.addEventListener("DOMContentLoaded", function () {
   initMenuButtons("hamburger");
   initMenuButtons("tiny");
   initPostboxMod();
+  initPostVotes();
   initSwitchThemeButtons();
   applyTheme();
   applyTinyMenuVisibility();

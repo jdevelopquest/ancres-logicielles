@@ -619,6 +619,50 @@ main {
     }
 }
 
+.post-votes {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    gap: var(--size-sm);
+    margin: var(--size-sm) var(--size-lg);
+
+    &__button {
+        @extend %clickable;
+
+        display: inline-flex;
+        align-items: center;
+        gap: var(--size-xs);
+        padding: var(--size-xs) var(--size-sm);
+        border-radius: var(--size-xs);
+
+        &-active {
+            color: var(--color-text-highlight);
+            background-color: var(--color-background-highlight);
+        }
+
+        &:disabled {
+            cursor: wait;
+            opacity: 0.6;
+        }
+    }
+
+    &__result {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--size-xs);
+        padding: var(--size-xs) var(--size-sm);
+    }
+
+    &__login {
+        text-decoration: underline;
+    }
+
+    &__status {
+        flex-basis: 100%;
+        min-height: var(--line-height-md);
+    }
+}
+
 .anchor {
     @include color("specific");
 

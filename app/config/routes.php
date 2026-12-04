@@ -42,6 +42,19 @@ Router::add(
     ),
 );
 
+// posts vote
+Router::add(
+    new Route(
+        isAjax: true,
+        pathPattern: "#^/posts/vote$#",
+        queryPattern: "#^$#",
+        methodPattern: "#^(POST)$#",
+        rolePattern: "#^(registered|moderator|admin)$#",
+        controller: "App\Src\Controllers\PostsController",
+        action: "vote",
+    ),
+);
+
 // posts addSoftware
 Router::add(
     new Route(

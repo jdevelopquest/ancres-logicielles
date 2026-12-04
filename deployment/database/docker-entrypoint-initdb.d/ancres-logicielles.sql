@@ -73,11 +73,12 @@ CREATE TABLE `Favorites`
 CREATE TABLE `Grades`
 (
     `idGrade`       int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    `gradeUp`       int(11) DEFAULT '0',
-    `gradeDown`     int(11) DEFAULT '0',
-    `gradeReported` int(11) DEFAULT '0',
+    `gradeUp`       tinyint(1) NOT NULL DEFAULT '0',
+    `gradeDown`     tinyint(1) NOT NULL DEFAULT '0',
+    `gradeReported` tinyint(1) NOT NULL DEFAULT '0',
     `idPost`        int(11) NOT NULL,
     `idAccount`     int(11) NOT NULL,
+    UNIQUE KEY `uq_Grades_idPost_idAccount` (`idPost`, `idAccount`),
     FOREIGN KEY (`idPost`) REFERENCES `Posts` (`idPost`) ON DELETE CASCADE,
     FOREIGN KEY (`idAccount`) REFERENCES `Accounts` (`idAccount`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

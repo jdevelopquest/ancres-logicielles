@@ -37,6 +37,13 @@ $anchors = $anchors ?? null;
                 <?php endforeach; ?>
             </div>
 
+            <?= $this->renderComponent("layouts/post-votes", [
+                "idPost" => $software["idPost"],
+                "votes" => $software["votes"],
+                "canVote" => $software["canVote"],
+                "isVoteable" => $software["isVoteable"],
+            ]) ?>
+
             <?php if (isset($softwareModTools)): ?>
                 <aside class="menu">
                     <div class="menu__submenu menu__submenu-h menu__submenu-r postbox postbox-mod-tools-<?= htmlspecialchars(
@@ -97,6 +104,13 @@ $anchors = $anchors ?? null;
                         $anchor["anchorContent"],
                     ) ?></p>
                 </div>
+
+                <?= $this->renderComponent("layouts/post-votes", [
+                    "idPost" => $anchor["idPost"],
+                    "votes" => $anchor["votes"],
+                    "canVote" => $anchor["canVote"],
+                    "isVoteable" => $anchor["isVoteable"],
+                ]) ?>
 
                 <?php if (isset($anchor["anchorModTools"])): ?>
                     <aside class="menu">
