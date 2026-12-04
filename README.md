@@ -187,8 +187,3 @@ Pistes futures :
 ![Écran d'accueil moyen](screenshots/screenshot-al-home-guest-dark-tablet.png)
 
 ![Écran d'accueil grand](screenshots/screenshot-al-home-guest-dark-desktop.png)
-
-## Licence
-Code : MIT License © 2025 jacques jdevelopquest — voir le fichier LICENSE.
-Documentation : CC BY 4.0 © 2025 jacques jdevelopquest — https://creativecommons.org/licenses/by/4.0/
-Éléments tiers (icônes, polices, images, etc.) : conservent leurs licences respectives — voir THIRD_PARTY.md.
